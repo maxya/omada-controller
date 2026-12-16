@@ -1,0 +1,9 @@
+# Only for exporting or rolling back an existing 8.2 installation.
+services:
+  mongodb:
+    image: mongo:8.2
+volumes:
+  omada-mongo-data:
+    name: ${COMPOSE_PROJECT_NAME}_omada-mongo-data
+  omada-mongo-config:
+    name: ${COMPOSE_PROJECT_NAME}_omada-mongo-config

@@ -27,10 +27,12 @@ build: ## Build local/omada-controller:<OMADA_VERSION>
 
 .PHONY: up
 up: preflight ## Start the host-mode stack
+	./scripts/check-mongo-migration.sh
 	docker compose --env-file $(ENV_FILE) -f $(COMPOSE_HOST) up -d
 
 .PHONY: up-bridge
 up-bridge: ## Start the bridge-mode stack
+	./scripts/check-mongo-migration.sh
 	docker compose --env-file $(ENV_FILE) -f $(COMPOSE_BRIDGE) up -d
 
 .PHONY: down

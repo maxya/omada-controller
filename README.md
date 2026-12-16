@@ -19,12 +19,14 @@ Official Omada download page: <https://support.omadanetworks.com/us/download/sof
 Many existing Omada Controller Docker images use all-in-one packaging or are no longer maintained. This repository takes a different approach:
 
 - Controller-only Docker image: no bundled MongoDB server inside the Omada container.
-- External MongoDB service: official `mongo:8.2` (override the tag with `MONGO_IMAGE`), authentication enabled, separate volumes and healthcheck.
+- External MongoDB service: official `mongo:8.3` (override the tag with `MONGO_IMAGE`), authentication enabled, separate volumes and healthcheck.
 - Docker Compose first: host-mode default for LAN discovery and adoption, bridge/macvlan examples for advanced users.
 - Safe operations: preflight checks, backup workflow, support bundle, password rotation, and downgrade guard.
 - Explicit Omada versions: no `latest` tag workflow and no automatic major-version upgrades.
 
 ## Quickstart
+
+> **Existing MongoDB 8.2 deployment?** Follow the [migration and rollback procedure](docs/backup-restore.md#move-from-mongodb-82-to-83) before starting this revision. The new Compose files select fresh database volumes. Starting the controller too early can present an empty installation.
 
 This project currently uses a source-build workflow. Build the controller image locally before starting the stack.
 
@@ -50,7 +52,7 @@ Configure Omada automatic backups in the UI immediately after first login.
 | --- | --- |
 | Controller | Locally built as `local/omada-controller:${OMADA_VERSION}` |
 | Omada version | `6.3.0.111` |
-| Database | External `mongo:8.2` service (`MONGO_IMAGE`) |
+| Database | External `mongo:8.3` service (`MONGO_IMAGE`) |
 | MongoDB exposure | Private Docker bridge network, no host port |
 | Networking | Host mode for easiest Omada device discovery and adoption |
 | Data volumes | Separate Omada data, Omada logs, MongoDB data, MongoDB config |
@@ -62,8 +64,8 @@ Configure Omada automatic backups in the UI immediately after first login.
 - Docker Engine with Compose v2.
 - `linux/amd64`.
 - CPU support required by MongoDB 8 (AVX).
-- Linux kernel 6.19 or newer requires `MONGO_IMAGE=mongo:8.2` or newer-with-fix. `mongo:8.0` refuses
-  to start on those kernels (SERVER-121912); see `docs/configuration.md`.
+- A kernel compatible with the current MongoDB 8.3 patch. See [kernel guidance](docs/configuration.md#mongodb-and-linux-kernel-619).
+- jq for the startup migration check.
 - Official TP-Link Omada Linux `.tar.gz` artifact URL.
 - Strong MongoDB passwords in `.env`.
 
@@ -136,7 +138,7 @@ See [backup-restore.md](docs/backup-restore.md) and [upgrades.md](docs/upgrades.
 
 - Clean Omada v6 installs.
 - Docker Compose v2.
-- MongoDB 8 (default `mongo:8.2`).
+- MongoDB 8 (default `mongo:8.3`).
 - `linux/amd64`.
 - Local source builds from explicit TP-Link artifact URLs or staged artifacts.
 

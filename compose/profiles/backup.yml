@@ -1,6 +1,6 @@
 services:
   mongodb-backup:
-    image: ${MONGO_IMAGE:-mongo:8.2}
+    image: ${MONGO_IMAGE:-mongo:8.3}
     networks:
       - omada-controller
     profiles:
@@ -11,13 +11,16 @@ services:
       BACKUP_DIR: /backups
     volumes:
       - ../backups:/backups
+      - ../mongodb/inventory.js:/inventory.js:ro
     entrypoint:
       - /bin/sh
       - -ec
       - |
         ts="$$(date -u +%Y%m%dT%H%M%SZ)"
         out="$${BACKUP_DIR}/mongodb/$${ts}"
-        mkdir -p "$${out}"
+        umask 077
+        mkdir -p "$${BACKUP_DIR}/mongodb"
+        mkdir "$${out}"
         mongodump \
           --host mongodb \
           --port 27017 \
@@ -25,8 +28,9 @@ services:
           --password "$${OMADA_MONGO_BACKUP_PASSWORD}" \
           --authenticationDatabase admin \
           --out "$${out}"
+        HOME=/tmp mongosh --quiet --host mongodb --authenticationDatabase admin \
+          -u "$${OMADA_MONGO_BACKUP_USER}" -p "$${OMADA_MONGO_BACKUP_PASSWORD}" \
+          /inventory.js > "$${out}/.inventory"
+        (cd "$${out}" && find . -type f ! -name .checksums -exec sha256sum {} + > .checksums)
+        touch "$${out}/.complete"
         echo "MongoDB backup written to $${out}"
-
-networks:
-  omada-controller:
-    name: omada-controller

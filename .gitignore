@@ -11,3 +11,7 @@ seo-research.md
 *.log
 *.tmp
 .DS_Store
+
+bootstrap.md
+goal.md
+AGENTS.md

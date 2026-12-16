@@ -11,23 +11,20 @@ Important variables:
 - `OMADA_MONGODB_URI`: set by Compose for normal use.
 - `JAVA_MIN_HEAP` and `JAVA_MAX_HEAP`: used by the entrypoint to build the Java command.
 - `MONGO_CACHE_GB`: WiredTiger cache cap.
-- `MONGO_IMAGE`: MongoDB image tag, default `mongo:8.2`.
+- `MONGO_IMAGE`: MongoDB image tag, default `mongo:8.3`.
+- `OMADA_MANAGE_HTTPS_PORT`: login/management HTTPS port.
 
 ### MongoDB and Linux kernel 6.19+
 
-`mongo:8.0` and `mongo:8.3` refuse to start on Linux kernel 6.19 and newer, exiting with
-`MongoDB cannot start: Linux kernel versions 6.19 and newer has a known incompatibility`.
-The cause is the bundled TCMalloc violating the kernel rseq ABI
-(<https://jira.mongodb.org/browse/SERVER-121912>); MongoDB added a hard startup check.
+Some 8.3 builds refuse to start on newer Linux kernels due to a [TCMalloc/rseq incompatibility](https://jira.mongodb.org/browse/SERVER-121912).
+Pull the current 8.3 patch and test it on the intended host before cutover. We verified
+8.3.18 on Linux 7.3.7-arch1-1. If startup fails, check the [kernel fix](https://jira.mongodb.org/browse/SERVER-125742)
+and update the host kernel or MongoDB patch before proceeding.
 
-Verified on kernel 7.1.4: `mongo:8.2.11` and `mongo:7.0.37` start and pass the healthcheck,
-`mongo:8.0` and `mongo:8.3` do not. The default is therefore `mongo:8.2`.
-
-Note that `8.2` is a minor release, so it stops receiving patches once a later minor ships.
-Once MongoDB relaxes the check on the `8.0` LTS line (<https://jira.mongodb.org/browse/SERVER-125742>
-removes it for kernel 7.0.14+), moving back to `8.0` requires a dump and restore, because MongoDB
-data files cannot be downgraded across major versions.
-- `OMADA_MANAGE_HTTPS_PORT`: login/management HTTPS port.
+[TP-Link supports MongoDB v8](https://support.omadanetworks.com/en/document/13088/) for this controller. The guide does not list v9.
+The [MongoDB Server lifecycle](https://www.mongodb.com/legal/support-policy/lifecycles) lists
+October 31, 2029 for 8.3 and July 31, 2026 for 8.2. These dates are for self-managed servers. Atlas Auto Upgrade uses a separate schedule. [Migrate existing 8.2 data](backup-restore.md#move-from-mongodb-82-to-83)
+before using the new defaults.
 
 ## Artifact Settings
 

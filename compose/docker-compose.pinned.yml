@@ -4,7 +4,7 @@
 # Example:
 # services:
 #   mongodb:
-#     image: mongo:8.0.12@sha256:<digest>
+#     image: mongo:8.3.18@sha256:<digest>
 #   omada-controller:
 #     image: ghcr.io/<owner>/omada-controller:6.3.0.111@sha256:<digest>
 services: {}

@@ -1,6 +1,11 @@
 # Omada Upgrades
 
-Safe upgrade flow:
+For MongoDB 8.2, complete the [database migration](backup-restore.md#move-from-mongodb-82-to-83) separately.
+For Linux controllers, the manifest starts at 6.2.14.11, the fix for
+[TP-Link CVE-2026-84941](https://support.omadanetworks.com/us/document/133722/).
+If you pinned 6.2.10.17, update the version, URL and checksum together.
+
+Safe controller upgrade flow:
 
 1. Read TP-Link release notes.
 2. Confirm device firmware compatibility.

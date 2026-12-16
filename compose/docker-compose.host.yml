@@ -2,7 +2,7 @@ name: omada-controller
 
 services:
   mongodb:
-    image: ${MONGO_IMAGE:-mongo:8.2}
+    image: ${MONGO_IMAGE:-mongo:8.3}
     command:
       - "--wiredTigerCacheSizeGB"
       - "${MONGO_CACHE_GB:-0.5}"
@@ -90,4 +90,6 @@ volumes:
   omada-data:
   omada-logs:
   omada-mongo-data:
+    name: ${COMPOSE_PROJECT_NAME}_omada-mongo-data-8-3
   omada-mongo-config:
+    name: ${COMPOSE_PROJECT_NAME}_omada-mongo-config-8-3

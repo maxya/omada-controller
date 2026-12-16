@@ -53,3 +53,18 @@
   [ "$status" -eq 0 ]
   [[ "$output" == 'local/omada-controller:${OMADA_VERSION:-6.3.0.111}' ]]
 }
+
+@test "all MongoDB defaults use 8.3 with new database and config volumes" {
+  grep -qx 'MONGO_IMAGE=mongo:8.3' .env.example
+  for file in compose/docker-compose.{host,bridge,macvlan.example}.yml; do
+    [ "$(yq -r '.services.mongodb.image' "$file")" = '${MONGO_IMAGE:-mongo:8.3}' ]
+    for kind in data config; do
+      [ "$(yq -r ".volumes.\"omada-mongo-$kind\".name" "$file")" = '${COMPOSE_PROJECT_NAME}'"_omada-mongo-$kind-8-3" ]
+    done
+  done
+  [ "$(yq -r '.services."mongodb-backup".image' compose/profiles/backup.yml)" = '${MONGO_IMAGE:-mongo:8.3}' ]
+}
+
+@test "manifest starts at the Linux fix for CVE-2026-84941 or later" {
+  jq -e 'has("6.3.0.111") and all(keys[]; (split(".") | map(tonumber)) >= [6,2,14,11])' release-manifests/omada-releases.json
+}
