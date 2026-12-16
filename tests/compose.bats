@@ -68,3 +68,12 @@
 @test "manifest starts at the Linux fix for CVE-2026-84941 or later" {
   jq -e 'has("6.3.0.111") and all(keys[]; (split(".") | map(tonumber)) >= [6,2,14,11])' release-manifests/omada-releases.json
 }
+
+@test "MongoDB uses the expected nofile limits in each deployment mode" {
+  for file in compose/docker-compose.{host,bridge,macvlan.example}.yml; do
+    soft=$(yq -r '.services.mongodb.ulimits.nofile.soft' "$file")
+    hard=$(yq -r '.services.mongodb.ulimits.nofile.hard' "$file")
+    [ "$soft" -eq 65536 ]
+    [ "$hard" -eq 524288 ]
+  done
+}

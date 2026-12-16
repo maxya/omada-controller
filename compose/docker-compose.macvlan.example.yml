@@ -20,6 +20,10 @@ services:
 
   mongodb:
     image: ${MONGO_IMAGE:-mongo:8.3}
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 524288
     command: ["--wiredTigerCacheSizeGB", "${MONGO_CACHE_GB:-0.5}"]
     networks:
       - omada-controller
