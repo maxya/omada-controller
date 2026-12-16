@@ -51,7 +51,7 @@ Configure Omada automatic backups in the UI immediately after first login.
 | Area | Default |
 | --- | --- |
 | Controller | Locally built as `local/omada-controller:${OMADA_VERSION}` |
-| Omada version | `6.3.0.111` |
+| Omada version | `6.3.0.112` |
 | Database | External `mongo:8.3` service (`MONGO_IMAGE`) |
 | MongoDB exposure | Private Docker bridge network, no host port |
 | Networking | Host mode for easiest Omada device discovery and adoption |
@@ -74,9 +74,9 @@ Configure Omada automatic backups in the UI immediately after first login.
 Edit `.env` before building. The Omada version, download URL, and checksum in `.env.example` are already set for this release.
 
 ```env
-OMADA_VERSION=6.3.0.111
-OMADA_URL=https://static.tp-link.com/upload/software/2026/202610/20261016/Omada_Network_Application_v6.3.0.111_linux_x64_20261009150926.tar.gz
-OMADA_SHA256=c4b32d5f7dad429e9b3b3a3ba505e42a28a4dee525c2920929b828aac6e1a4f1
+OMADA_VERSION=6.3.0.112
+OMADA_URL=https://static.tp-link.com/upload/software/2026/202611/20261125/Omada_Network_Application_v6.3.0.112_linux_x64_20261111091118.tar.gz
+OMADA_SHA256=39d6992f846aef3ad5f6842ba1cac45d072fb2612b00e1e822da0d8be606a56c
 MONGO_ROOT_PASSWORD=change-this-root-password
 OMADA_MONGO_PASSWORD=change-this-omada-password
 OMADA_MONGO_BACKUP_PASSWORD=change-this-backup-password
@@ -129,7 +129,7 @@ Before upgrading Omada:
 3. Run `make backup`.
 4. Update `OMADA_VERSION`, `OMADA_URL`, and `OMADA_SHA256`.
 5. Rebuild with `make build`.
-6. Start with `make up`.
+6. Follow the [controller replacement steps](docs/upgrades.md) to keep MongoDB running.
 7. Verify login, sites, devices, adoption state, and logs.
 
 See [backup-restore.md](docs/backup-restore.md) and [upgrades.md](docs/upgrades.md).

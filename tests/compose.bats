@@ -51,7 +51,7 @@
 @test "host compose controller image matches local tag contract" {
   run yq -r '.services."omada-controller".image' compose/docker-compose.host.yml
   [ "$status" -eq 0 ]
-  [[ "$output" == 'local/omada-controller:${OMADA_VERSION:-6.3.0.111}' ]]
+  [[ "$output" == 'local/omada-controller:${OMADA_VERSION:-6.3.0.112}' ]]
 }
 
 @test "all MongoDB defaults use 8.3 with new database and config volumes" {
@@ -66,7 +66,7 @@
 }
 
 @test "manifest starts at the Linux fix for CVE-2026-84941 or later" {
-  jq -e 'has("6.3.0.111") and all(keys[]; (split(".") | map(tonumber)) >= [6,2,14,11])' release-manifests/omada-releases.json
+  jq -e 'length > 0 and all(keys[]; (split(".") | map(tonumber)) >= [6,2,14,11])' release-manifests/omada-releases.json
 }
 
 @test "MongoDB uses the expected nofile limits in each deployment mode" {
@@ -76,4 +76,18 @@
     [ "$soft" -eq 65536 ]
     [ "$hard" -eq 524288 ]
   done
+}
+
+@test "network build defaults match the release selected by CI" {
+  manifest=release-manifests/omada-releases.json
+  version=$(jq -r 'keys | sort_by(split(".") | map(tonumber)) | last' "$manifest")
+  url=$(jq -r --arg v "$version" '.[$v].url' "$manifest")
+  sha=$(jq -r --arg v "$version" '.[$v].sha256' "$manifest")
+  [[ "$sha" =~ ^[0-9a-f]{64}$ ]]
+  [[ "$url" == https://static.tp-link.com/*"_v${version}_linux_x64"*.tar.gz ]]
+  grep -Fxq "OMADA_VERSION=$version" .env.example
+  grep -Fxq "OMADA_URL=$url" .env.example
+  grep -Fxq "OMADA_SHA256=$sha" .env.example
+  grep -Fxq "ARG OMADA_VERSION=$version" Dockerfile
+  grep -Fxq "OMADA_VERSION ?= $version" Makefile
 }

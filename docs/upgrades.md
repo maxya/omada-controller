@@ -11,9 +11,15 @@ Safe controller upgrade flow:
 2. Confirm device firmware compatibility.
 3. Export an Omada UI backup.
 4. Run `make backup`.
-5. Update `OMADA_VERSION`, `OMADA_URL`, and `OMADA_SHA256` in `.env`.
+5. For a network build, copy only `OMADA_VERSION`, `OMADA_URL`, and `OMADA_SHA256` from the updated `.env.example` into your existing `.env`. Clear any stale `OMADA_ARTIFACT_PATH`. For an offline build, stage the matching archive and set its filename instead. Preserve database credentials, networking and port settings.
 6. Run `make build`.
-7. Run `make up`.
+7. For an already running host-mode stack, replace only the controller. `make up` checks for free ports and can fail while the old controller is listening.
+
+   ```sh
+   docker compose --env-file .env -f compose/docker-compose.host.yml up -d --no-deps --wait omada-controller
+   make smoke
+   ```
+
 8. Verify login, sites, devices, adoption status, and logs.
 9. Keep the previous image tag and backups until the site has run cleanly for at least 24 hours.
 

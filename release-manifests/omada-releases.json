@@ -10,5 +10,9 @@
   "6.3.0.111": {
     "url": "https://static.tp-link.com/upload/software/2026/202610/20261016/Omada_Network_Application_v6.3.0.111_linux_x64_20261009150926.tar.gz",
     "sha256": "c4b32d5f7dad429e9b3b3a3ba505e42a28a4dee525c2920929b828aac6e1a4f1"
+  },
+  "6.3.0.112": {
+    "url": "https://static.tp-link.com/upload/software/2026/202611/20261125/Omada_Network_Application_v6.3.0.112_linux_x64_20261111091118.tar.gz",
+    "sha256": "39d6992f846aef3ad5f6842ba1cac45d072fb2612b00e1e822da0d8be606a56c"
   }
 }
